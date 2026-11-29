@@ -2271,3 +2271,99 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
   .app { padding-bottom: 24px; }
   .profile-btn, .sync-status { position: fixed; }
 }
+
+
+/* ===== Кнопки главной: скрытие и редактирование текста ===== */
+.btn-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-hide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.btn-hide-toggle input { cursor: pointer; }
+.btn-edit-label {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.btn-edit-label:hover { color: var(--text); border-color: var(--text-muted); }
+body:not(.is-admin) .btn-row-hidden { display: none !important; }
+body.is-admin .btn-row-hidden .btn-slot .btn { opacity: 0.45; }
+
+/* ===== Ссылка «Показать все вопросы» ===== */
+.show-all-row { margin: -8px 0 16px; }
+.show-all-link {
+  font-size: 0.9rem;
+  color: var(--primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.show-all-link:hover { color: var(--primary-hover); }
+
+/* ===== Страница «Все вопросы» ===== */
+.all-search-input { max-width: 320px; }
+.all-content { display: flex; flex-direction: column; gap: 28px; margin-top: 8px; }
+.all-group.hidden, .all-item.hidden { display: none; }
+.all-heading { font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; }
+.all-item {
+  display: flex;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.all-num {
+  flex: 0 0 auto;
+  min-width: 28px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.all-body { flex: 1; min-width: 0; }
+.all-q { font-weight: 600; margin-bottom: 8px; white-space: pre-wrap; }
+.all-text { white-space: pre-wrap; margin-bottom: 6px; }
+.all-img { max-width: 100%; height: auto; border-radius: 8px; margin: 6px 0; display: block; }
+.all-options { list-style: none; margin: 0 0 8px; padding: 0; }
+.all-options li {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.all-options li.all-opt-correct {
+  background: rgba(22, 163, 74, 0.1);
+  color: var(--success);
+  font-weight: 600;
+}
+.all-mark { width: 16px; flex: 0 0 auto; }
+.all-answer {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--success);
+  background: rgba(22, 163, 74, 0.07);
+  border-radius: 6px;
+}
+.all-label { font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; color: var(--text-muted); }
+.all-expl { margin-top: 10px; font-size: 0.92rem; color: var(--text-muted); }
+.all-files { font-size: 0.85rem; color: var(--text-muted); margin: 4px 0; }
+.all-table { border-collapse: collapse; }
+.all-table td { border: 1px solid var(--border); padding: 4px 10px; background: var(--surface); }
+@media (max-width: 640px) {
+  .all-item { padding: 12px; gap: 10px; }
+}

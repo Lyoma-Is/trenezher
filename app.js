@@ -5,6 +5,36 @@ const STORAGE_KEY = 'teacher-trainer-custom-v3';
 const COUNTS_KEY = 'teacher-trainer-counts-v1';
 const DEFAULT_INFORMATICS_HINT = '40 вопросов: 10 общих + 30 заданий';
 
+// —— Кнопки главной: редактируемый текст и скрытие от пользователей ——
+const BUTTON_KEYS = ['general_first', 'info_first', 'tasks_first', 'general_highest', 'info_highest', 'tasks_highest'];
+const DEFAULT_BUTTON_LABELS = {
+  general_first: 'Тренажёр общих вопросов',
+  info_first: 'Тренажёр по информатике',
+  tasks_first: 'Тренажёр по заданиям',
+  general_highest: 'Тренажёр общих вопросов',
+  info_highest: 'Тренажёр по информатике',
+  tasks_highest: 'Тренажёр по заданиям'
+};
+function sanitizeButtonLabels(v) {
+  const out = {};
+  if (v && typeof v === 'object') {
+    BUTTON_KEYS.forEach(function(k) {
+      if (typeof v[k] === 'string') {
+        const t = sanitizeText(v[k], 100).trim();
+        if (t) out[k] = t;
+      }
+    });
+  }
+  return out;
+}
+function sanitizeButtonHidden(v) {
+  const out = {};
+  if (v && typeof v === 'object') {
+    BUTTON_KEYS.forEach(function(k) { if (v[k]) out[k] = true; });
+  }
+  return out;
+}
+
 
 // —— Безопасность ——
 function isSafeHttpUrl(url) {
@@ -183,6 +213,8 @@ function emptyStore() {
     shareTasksHighest: false,
     tasksSectorFilterFirst: null,
     tasksSectorFilterHighest: null,
+    buttonLabels: {},
+    buttonHidden: {},
     first: { general: [], sectors: [] },
     highest: { general: [], sectors: [] }
   };
@@ -399,6 +431,8 @@ function normalizeStore(data) {
     ? data.tasksSectorFilterFirst : null;
   store.tasksSectorFilterHighest = (data.tasksSectorFilterHighest && typeof data.tasksSectorFilterHighest === 'object')
     ? data.tasksSectorFilterHighest : null;
+  store.buttonLabels = sanitizeButtonLabels(data.buttonLabels);
+  store.buttonHidden = sanitizeButtonHidden(data.buttonHidden);
   return store;
 }
 
@@ -576,6 +610,8 @@ function pushToCloud(data) {
       updates[RTDB_PATH + '/shareTasksHighest'] = !!payload.shareTasksHighest;
       updates[RTDB_PATH + '/tasksSectorFilterFirst'] = payload.tasksSectorFilterFirst || null;
       updates[RTDB_PATH + '/tasksSectorFilterHighest'] = payload.tasksSectorFilterHighest || null;
+      updates[RTDB_PATH + '/buttonLabels'] = sanitizeButtonLabels(payload.buttonLabels);
+      updates[RTDB_PATH + '/buttonHidden'] = sanitizeButtonHidden(payload.buttonHidden);
       updates[RTDB_PATH + '/updatedAt'] = updatedAt;
       updates[RTDB_PATH + '/updatedBy'] = user.uid;
 
@@ -652,7 +688,9 @@ function pullFromCloud() {
     loadPath(RTDB_PATH + '/shareTasksFirst', 20000),
     loadPath(RTDB_PATH + '/shareTasksHighest', 20000),
     loadPath(RTDB_PATH + '/tasksSectorFilterFirst', 20000),
-    loadPath(RTDB_PATH + '/tasksSectorFilterHighest', 20000)
+    loadPath(RTDB_PATH + '/tasksSectorFilterHighest', 20000),
+    loadPath(RTDB_PATH + '/buttonLabels', 20000),
+    loadPath(RTDB_PATH + '/buttonHidden', 20000)
   ]).then(function(results) {
     cloudLoading = false;
     window._pullInFlight = null;
@@ -692,6 +730,8 @@ function pullFromCloud() {
     store.shareTasksHighest = !!results[8];
     store.tasksSectorFilterFirst = (results[9] && typeof results[9] === 'object') ? results[9] : null;
     store.tasksSectorFilterHighest = (results[10] && typeof results[10] === 'object') ? results[10] : null;
+    store.buttonLabels = sanitizeButtonLabels(results[11]);
+    store.buttonHidden = sanitizeButtonHidden(results[12]);
     categoryFreshness.first = results[4] || null;
     categoryFreshness.highest = results[4] || null;
     cloudCache = store;
@@ -743,7 +783,9 @@ function pullMetaFromCloud() {
     loadPath(RTDB_PATH + '/extraBlocks', 25000),
     loadPath(RTDB_PATH + '/updatedAt', 25000),
     loadPath(RTDB_PATH + '/informaticsHintFirst', 25000),
-    loadPath(RTDB_PATH + '/informaticsHintHighest', 25000)
+    loadPath(RTDB_PATH + '/informaticsHintHighest', 25000),
+    loadPath(RTDB_PATH + '/buttonLabels', 25000),
+    loadPath(RTDB_PATH + '/buttonHidden', 25000)
   ]).then(function(results) {
     if (!cloudCache) cloudCache = readLocalStore() || emptyStore();
     var titleVal = results[0];
@@ -751,6 +793,8 @@ function pullMetaFromCloud() {
     var updatedVal = results[2];
     var hintFirst = results[3];
     var hintHighest = results[4];
+    cloudCache.buttonLabels = sanitizeButtonLabels(results[5]);
+    cloudCache.buttonHidden = sanitizeButtonHidden(results[6]);
     if (titleVal) cloudCache.siteTitle = sanitizeText(String(titleVal), 200);
     if (hintFirst != null) cloudCache.informaticsHintFirst = sanitizeText(String(hintFirst), 300);
     if (hintHighest != null) cloudCache.informaticsHintHighest = sanitizeText(String(hintHighest), 300);
@@ -983,6 +1027,7 @@ function listenCloud() {
         lastCloudUpdatedAt = ts;
         // лёгкое обновление через REST
         Promise.all([
+          pullMetaFromCloud(),
           pullCategory('first', ['general', 'sectors']),
           pullCategory('highest', ['general', 'sectors'])
         ]).then(function() {
@@ -1054,6 +1099,7 @@ function applyHomeSettings() {
     autoResizeTitle(titleEl);
   }
   applyInformaticsHints(data);
+  applyButtonSettings(data);
   renderExtraBlocks();
   updateShareTasksUI();
   renderTasksSectorFilters();
@@ -1244,6 +1290,198 @@ function updateCustomCounts() {
   setCat('cat-counts-first', fg, ft);
   setCat('cat-counts-highest', hg, ht);
   if (typeof renderTasksSectorFilters === 'function') renderTasksSectorFilters();
+}
+
+
+// —— Кнопки главной: текст и видимость ——
+function getButtonLabel(key, data) {
+  data = data || loadCustom();
+  const labels = data.buttonLabels || {};
+  return labels[key] || DEFAULT_BUTTON_LABELS[key] || '';
+}
+
+function applyButtonSettings(data) {
+  data = data || loadCustom();
+  const hidden = data.buttonHidden || {};
+  document.querySelectorAll('[data-btn-key]').forEach(function(btn) {
+    const label = getButtonLabel(btn.getAttribute('data-btn-key'), data);
+    if (btn.textContent !== label) btn.textContent = label;
+  });
+  document.querySelectorAll('[data-btn-vis]').forEach(function(cb) {
+    cb.checked = !!hidden[cb.getAttribute('data-btn-vis')];
+  });
+  document.querySelectorAll('[data-btn-row]').forEach(function(row) {
+    row.classList.toggle('btn-row-hidden', !!hidden[row.getAttribute('data-btn-row')]);
+  });
+}
+
+function setButtonHidden(key, checked) {
+  if (BUTTON_KEYS.indexOf(key) < 0) return;
+  if (!requireAdmin()) { applyButtonSettings(); return; }
+  const data = loadCustom();
+  const hidden = Object.assign({}, data.buttonHidden || {});
+  if (checked) hidden[key] = true; else delete hidden[key];
+  data.buttonHidden = hidden;
+  saveCustom(data);
+  applyButtonSettings(data);
+}
+
+let editingButtonKey = null;
+
+function editButtonLabel(key) {
+  if (BUTTON_KEYS.indexOf(key) < 0) return;
+  if (!requireAdmin()) return;
+  const modal = document.getElementById('btn-edit-modal');
+  const input = document.getElementById('btn-edit-input');
+  if (!modal || !input) return;
+  editingButtonKey = key;
+  input.value = getButtonLabel(key);
+  modal.classList.remove('hidden');
+  setTimeout(function() { input.focus(); input.select(); }, 50);
+}
+
+function closeButtonEdit() {
+  const modal = document.getElementById('btn-edit-modal');
+  if (modal) modal.classList.add('hidden');
+  editingButtonKey = null;
+}
+
+function saveButtonEdit(useDefault) {
+  if (!editingButtonKey || !requireAdmin()) return;
+  const input = document.getElementById('btn-edit-input');
+  const text = useDefault ? '' : sanitizeText(input ? input.value : '', 100).trim();
+  const data = loadCustom();
+  const labels = Object.assign({}, data.buttonLabels || {});
+  if (!text || text === DEFAULT_BUTTON_LABELS[editingButtonKey]) delete labels[editingButtonKey];
+  else labels[editingButtonKey] = text;
+  data.buttonLabels = labels;
+  saveCustom(data);
+  applyButtonSettings(data);
+  closeButtonEdit();
+}
+
+function resetButtonEdit() { saveButtonEdit(true); }
+
+// —— Все вопросы с правильными ответами ——
+function allBlocksHtml(blocks, alt) {
+  return (blocks || []).map(function(b) {
+    if (!b) return '';
+    if (b.type === 'image') {
+      const src = sanitizeImageSrc(b.value);
+      return src ? '<img class="all-img" loading="lazy" src="' + escapeAttr(src) + '" alt="' + escapeAttr(alt) + '">' : '';
+    }
+    return '<div class="all-text">' + escapeHtml(b.value) + '</div>';
+  }).join('');
+}
+
+function allGeneralHtml(q, n) {
+  q = normalizeQuestion(q);
+  const correct = q.correct || [];
+  const opts = (q.options || []).map(function(o, i) {
+    const ok = correct.indexOf(i) >= 0;
+    return '<li class="' + (ok ? 'all-opt-correct' : '') + '"><span class="all-mark">' + (ok ? '✓' : '') + '</span><span>' + escapeHtml(o) + '</span></li>';
+  }).join('');
+  const expl = q.explanation ? '<div class="all-expl"><b>Пояснение:</b> ' + escapeHtml(q.explanation) + '</div>' : '';
+  return '<article class="all-item"><div class="all-num">' + n + '</div><div class="all-body">' +
+    '<div class="all-q">' + escapeHtml(q.text) + '</div><ul class="all-options">' + opts + '</ul>' + expl +
+    '</div></article>';
+}
+
+function allTaskHtml(q, n) {
+  let content = q.content;
+  if (!content || !content.length) {
+    content = [];
+    if (q.taskImage) content.push({ type: 'image', value: q.taskImage });
+    if (q.text) content.push({ type: 'text', value: q.text });
+  }
+  let answer;
+  if (q.answerType === 'table') {
+    answer = '<div class="table-scroll"><table class="all-table"><tbody>' +
+      (q.answerTable || []).map(function(row) {
+        return '<tr>' + toArray(row).map(function(c) { return '<td>' + escapeHtml(c) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  } else {
+    answer = '<div class="all-text">' + escapeHtml(q.answerText) + '</div>';
+  }
+  let expl = q.explanationBlocks;
+  if (!expl || !expl.length) {
+    expl = [];
+    if (q.explanationType === 'image' && q.explanationImage) expl.push({ type: 'image', value: q.explanationImage });
+    else if (q.explanation) expl.push({ type: 'text', value: q.explanation });
+  }
+  const files = (q.files && q.files.length)
+    ? '<div class="all-files">Файлы: ' + q.files.map(function(f) { return escapeHtml(f && f.name); }).join(', ') + '</div>' : '';
+  return '<article class="all-item"><div class="all-num">' + n + '</div><div class="all-body">' +
+    (q.title ? '<div class="all-q">' + escapeHtml(q.title) + '</div>' : '') +
+    allBlocksHtml(content, 'Задание') + files +
+    '<div class="all-answer"><div class="all-label">Правильный ответ:</div>' + answer + '</div>' +
+    (expl.length ? '<div class="all-expl"><div class="all-label">Пояснение:</div>' + allBlocksHtml(expl, 'Пояснение') + '</div>' : '') +
+    '</div></article>';
+}
+
+function renderAllQuestions(level) {
+  const lk = level === 'highest' ? 'highest' : 'first';
+  const data = loadCustom();
+  const general = (GENERAL_QUESTIONS || []).map(normalizeQuestion).concat((data[lk] && data[lk].general) || []);
+  const sectors = getSectorsForLevel(level, data).filter(function(s) { return (s.tasks || []).length; });
+  const taskTotal = sectors.reduce(function(n, s) { return n + s.tasks.length; }, 0);
+  const box = document.getElementById('all-content');
+  if (!box) return;
+  if (!general.length && !taskTotal) {
+    box.innerHTML = '<p class="form-hint">Вопросы пока не добавлены.</p>';
+    return;
+  }
+  let html = '';
+  if (general.length) {
+    html += '<section class="all-group"><h2 class="all-heading">Общие вопросы (' + general.length + ')</h2>' +
+      general.map(function(q, i) { return allGeneralHtml(q, i + 1); }).join('') + '</section>';
+  }
+  sectors.forEach(function(sec, si) {
+    html += '<section class="all-group"><h2 class="all-heading">' + escapeHtml(sec.name || ('Сектор ' + (si + 1))) +
+      ' (' + sec.tasks.length + ')</h2>' +
+      sec.tasks.map(function(t, i) { return allTaskHtml(t, i + 1); }).join('') + '</section>';
+  });
+  box.innerHTML = html;
+  const search = document.getElementById('all-search-input');
+  if (search && search.value) filterAllQuestions(search.value);
+}
+
+function showAllQuestions(level) {
+  const lk = level === 'highest' ? 'highest' : 'first';
+  showPage('all-page');
+  window.scrollTo(0, 0);
+  const title = document.getElementById('all-title');
+  if (title) {
+    title.textContent = 'Все вопросы с правильными ответами — ' +
+      (lk === 'highest' ? 'высшая категория' : 'первая категория');
+  }
+  const search = document.getElementById('all-search-input');
+  if (search) search.value = '';
+  const msg = document.getElementById('all-search-msg');
+  if (msg) msg.textContent = '';
+  const box = document.getElementById('all-content');
+  if (box) box.innerHTML = '<p class="form-hint">Загрузка…</p>';
+  ensureCategoryLoaded(lk, ['general', 'sectors'], false).then(function() {
+    renderAllQuestions(lk);
+  }).catch(function(e) {
+    console.error(e);
+    if (box) box.innerHTML = '<p class="form-hint">Не удалось загрузить вопросы. Проверьте интернет и обновите страницу.</p>';
+  });
+}
+
+function filterAllQuestions(value) {
+  const q = String(value || '').trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('#all-content .all-item').forEach(function(el) {
+    const match = !q || el.textContent.toLowerCase().indexOf(q) >= 0;
+    el.classList.toggle('hidden', !match);
+    if (match) shown++;
+  });
+  document.querySelectorAll('#all-content .all-group').forEach(function(g) {
+    g.classList.toggle('hidden', !g.querySelector('.all-item:not(.hidden)'));
+  });
+  const msg = document.getElementById('all-search-msg');
+  if (msg) msg.textContent = q ? ('Найдено: ' + shown) : '';
 }
 
 // —— Навигация ——
@@ -3590,7 +3828,11 @@ document.addEventListener('DOMContentLoaded', function() {
   if (_ap) _ap.addEventListener('keydown', authEnter);
   if (_al) _al.addEventListener('keydown', authEnter);
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeAuthPanel();
+    if (e.key === 'Escape') { closeAuthPanel(); closeButtonEdit(); }
+  });
+  const btnEditModal = document.getElementById('btn-edit-modal');
+  if (btnEditModal) btnEditModal.addEventListener('click', function(e) {
+    if (e.target === btnEditModal) closeButtonEdit();
   });
   const authModal = document.getElementById('auth-modal');
   if (authModal) authModal.addEventListener('click', function(e) {

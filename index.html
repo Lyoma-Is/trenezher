@@ -26,8 +26,12 @@
             <h2>На первую квалификационную категорию <span class="cat-counts" id="cat-counts-first"></span></h2>
           </div>
 
-          <div class="action-row">
-            <button class="btn btn-primary" onclick="startGeneralQuiz('first')">Тренажёр общих вопросов</button>
+          <div class="action-row" data-btn-row="general_first">
+            <div class="btn-slot">
+              <label class="btn-hide-toggle admin-only" title="Скрыть кнопку от пользователей"><input type="checkbox" data-btn-vis="general_first" onchange="setButtonHidden('general_first', this.checked)"><span>скрыть</span></label>
+              <button class="btn btn-primary" data-btn-key="general_first" onclick="startGeneralQuiz('first')">Тренажёр общих вопросов</button>
+              <button type="button" class="btn-edit-label admin-only" onclick="editButtonLabel('general_first')" title="Изменить текст кнопки">✎</button>
+            </div>
             <div class="input-group" style="width: 258px;">
               <label for="count-first">Количество вопросов:</label>
               <input type="number" id="count-first" min="1" max="300" value="20" class="question-count">
@@ -38,17 +42,26 @@
             <span class="custom-count admin-only" id="count-general-first"></span>
           </div>
 
-          <div class="action-row">
-            <button class="btn btn-secondary" onclick="startInformaticsQuiz('first')">Тренажёр по информатике</button>
+          <div class="action-row" data-btn-row="info_first">
+            <div class="btn-slot">
+              <label class="btn-hide-toggle admin-only" title="Скрыть кнопку от пользователей"><input type="checkbox" data-btn-vis="info_first" onchange="setButtonHidden('info_first', this.checked)"><span>скрыть</span></label>
+              <button class="btn btn-secondary" data-btn-key="info_first" onclick="startInformaticsQuiz('first')">Тренажёр по информатике</button>
+              <button type="button" class="btn-edit-label admin-only" onclick="editButtonLabel('info_first')" title="Изменить текст кнопки">✎</button>
+            </div>
             <textarea id="info-hint-first" class="info-text-input" rows="1" title="Подпись к тренажёру" oninput="autoResizeHint(this); saveInformaticsHint('first', this.value)" onchange="saveInformaticsHint('first', this.value)" onblur="saveInformaticsHint('first', this.value)">40 вопросов: 10 общих + 30 заданий</textarea>
           </div>
-          <div class="action-row">
-            <button class="btn btn-secondary" onclick="startTasksQuiz('first')">Тренажёр по заданиям</button>
+          <div class="action-row" data-btn-row="tasks_first">
+            <div class="btn-slot">
+              <label class="btn-hide-toggle admin-only" title="Скрыть кнопку от пользователей"><input type="checkbox" data-btn-vis="tasks_first" onchange="setButtonHidden('tasks_first', this.checked)"><span>скрыть</span></label>
+              <button class="btn btn-secondary" data-btn-key="tasks_first" onclick="startTasksQuiz('first')">Тренажёр по заданиям</button>
+              <button type="button" class="btn-edit-label admin-only" onclick="editButtonLabel('tasks_first')" title="Изменить текст кнопки">✎</button>
+            </div>
             <div class="input-group" style="width: 258px;">
               <label for="tasks-repeat-first">Количество заданий:</label>
               <input type="number" id="tasks-repeat-first" min="1" max="50" value="3" class="question-count" title="Сколько разных заданий взять из каждого сектора (по порядку секторов)">
             </div>
           </div>
+          <div class="show-all-row"><a href="#" class="show-all-link" onclick="showAllQuestions('first'); return false;">Показать все вопросы с правильными ответами</a></div>
           <div id="tasks-sector-filter-first" class="tasks-sector-filter admin-only" title="Какие секторы включать в тренажёр по заданиям"></div>
           <div class="action-row action-row-sub">
             <button class="btn btn-outline btn-outline-teal admin-only" onclick="openManagePage('informatics', 'first')">+ Добавить задания</button>
@@ -66,8 +79,12 @@
             <h2>На высшую квалификационную категорию <span class="cat-counts" id="cat-counts-highest"></span></h2>
           </div>
 
-          <div class="action-row">
-            <button class="btn btn-primary" onclick="startGeneralQuiz('highest')">Тренажёр общих вопросов</button>
+          <div class="action-row" data-btn-row="general_highest">
+            <div class="btn-slot">
+              <label class="btn-hide-toggle admin-only" title="Скрыть кнопку от пользователей"><input type="checkbox" data-btn-vis="general_highest" onchange="setButtonHidden('general_highest', this.checked)"><span>скрыть</span></label>
+              <button class="btn btn-primary" data-btn-key="general_highest" onclick="startGeneralQuiz('highest')">Тренажёр общих вопросов</button>
+              <button type="button" class="btn-edit-label admin-only" onclick="editButtonLabel('general_highest')" title="Изменить текст кнопки">✎</button>
+            </div>
             <div class="input-group" style="width: 258px;">
               <label for="count-highest">Количество вопросов:</label>
               <input type="number" id="count-highest" min="1" max="600" value="30" class="question-count">
@@ -78,17 +95,26 @@
             <span class="custom-count admin-only" id="count-general-highest"></span>
           </div>
 
-          <div class="action-row">
-            <button class="btn btn-secondary" onclick="startInformaticsQuiz('highest')">Тренажёр по информатике</button>
+          <div class="action-row" data-btn-row="info_highest">
+            <div class="btn-slot">
+              <label class="btn-hide-toggle admin-only" title="Скрыть кнопку от пользователей"><input type="checkbox" data-btn-vis="info_highest" onchange="setButtonHidden('info_highest', this.checked)"><span>скрыть</span></label>
+              <button class="btn btn-secondary" data-btn-key="info_highest" onclick="startInformaticsQuiz('highest')">Тренажёр по информатике</button>
+              <button type="button" class="btn-edit-label admin-only" onclick="editButtonLabel('info_highest')" title="Изменить текст кнопки">✎</button>
+            </div>
             <textarea id="info-hint-highest" class="info-text-input" rows="1" title="Подпись к тренажёру" oninput="autoResizeHint(this); saveInformaticsHint('highest', this.value)" onchange="saveInformaticsHint('highest', this.value)" onblur="saveInformaticsHint('highest', this.value)">40 вопросов: 10 общих + 30 заданий</textarea>
           </div>
-          <div class="action-row">
-            <button class="btn btn-secondary" onclick="startTasksQuiz('highest')">Тренажёр по заданиям</button>
+          <div class="action-row" data-btn-row="tasks_highest">
+            <div class="btn-slot">
+              <label class="btn-hide-toggle admin-only" title="Скрыть кнопку от пользователей"><input type="checkbox" data-btn-vis="tasks_highest" onchange="setButtonHidden('tasks_highest', this.checked)"><span>скрыть</span></label>
+              <button class="btn btn-secondary" data-btn-key="tasks_highest" onclick="startTasksQuiz('highest')">Тренажёр по заданиям</button>
+              <button type="button" class="btn-edit-label admin-only" onclick="editButtonLabel('tasks_highest')" title="Изменить текст кнопки">✎</button>
+            </div>
             <div class="input-group" style="width: 258px;">
               <label for="tasks-repeat-highest">Количество заданий:</label>
               <input type="number" id="tasks-repeat-highest" min="1" max="50" value="3" class="question-count" title="Сколько разных заданий взять из каждого сектора (по порядку секторов)">
             </div>
           </div>
+          <div class="show-all-row"><a href="#" class="show-all-link" onclick="showAllQuestions('highest'); return false;">Показать все вопросы с правильными ответами</a></div>
           <div id="tasks-sector-filter-highest" class="tasks-sector-filter admin-only" title="Какие секторы включать в тренажёр по заданиям"></div>
           <div class="action-row action-row-sub">
             <button class="btn btn-outline btn-outline-teal admin-only" onclick="openManagePage('informatics', 'highest')">+ Добавить задания</button>
@@ -232,6 +258,20 @@
       <div id="questions-list" class="questions-list"></div>
     </div>
 
+    <!-- Страница: все вопросы с правильными ответами -->
+    <div id="all-page" class="page">
+      <header class="manage-header">
+        <button class="btn-back" onclick="goHome()">← На главную</button>
+        <h1 id="all-title">Все вопросы с правильными ответами</h1>
+      </header>
+      <div class="manage-search">
+        <label for="all-search-input">Поиск:</label>
+        <input type="text" id="all-search-input" class="form-input all-search-input" placeholder="Часть текста вопроса или ответа" oninput="filterAllQuestions(this.value)">
+        <span id="all-search-msg" class="manage-search-msg"></span>
+      </div>
+      <div id="all-content" class="all-content"></div>
+    </div>
+
     <!-- Страница квиза -->
     <div id="quiz-page" class="page">
       <header class="quiz-header">
@@ -323,6 +363,20 @@
       </div>
     </div>
   </div>
+
+    <div id="btn-edit-modal" class="auth-modal hidden">
+      <div class="auth-card">
+        <button type="button" class="auth-close" onclick="closeButtonEdit()" title="Закрыть">×</button>
+        <h2>Текст кнопки</h2>
+        <div class="form-group">
+          <input type="text" id="btn-edit-input" class="form-input" maxlength="100" onkeydown="if(event.key==='Enter'){event.preventDefault();saveButtonEdit();}">
+        </div>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-outline" onclick="resetButtonEdit()">По умолчанию</button>
+          <button type="button" class="btn btn-primary" onclick="saveButtonEdit()">Сохранить</button>
+        </div>
+      </div>
+    </div>
 
     <div id="auth-modal" class="auth-modal hidden">
       <div class="auth-card">
